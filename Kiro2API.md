@@ -1,36 +1,108 @@
 # Kiro2API 网关
 
-Kiro Account Manager 内置本地 API 网关，把 Kiro 账号的模型能力开放为标准 OpenAI / Anthropic 接口，供 Cursor、Cline、Continue、Claude Code、Codex 等客户端接入。
+Kiro2API 是内置的本地 API 网关，把 Kiro 账号的模型能力转换为标准 OpenAI / Anthropic 接口，让第三方客户端（Claude Code、Codex、Cursor、Cline、Continue 等）直接使用。
 
-## 启用网关
+## 快速开始
 
-1. 进入「Kiro2API」页面。
-2. 选择监听地址与端口，默认是 `http://127.0.0.1:3000`。
-3. 开启服务开关。
+1. 进入「Kiro2API」页面
+2. 设置监听地址和端口（默认 `http://127.0.0.1:3000`）
+3. 生成或设置 API Key
+4. 点击开关启动服务
+5. 在客户端中配置 Base URL 和 API Key 即可使用
 
-## 支持的端点
+## 支持的接口
 
-- `POST /v1/chat/completions`（OpenAI Chat Completions）
-- `POST /v1/responses`（OpenAI Responses）
-- `POST /v1/messages`（Anthropic Messages）
+| 端点 | 协议 |
+|------|------|
+| `POST /v1/chat/completions` | OpenAI Chat Completions |
+| `POST /v1/responses` | OpenAI Responses |
+| `POST /v1/messages` | Anthropic Messages |
 
-## 鉴权方式
+所有端点都支持流式（streaming）和非流式响应。
 
-- 在「API Key 管理」里创建 Key。
-- 客户端请求时在 `Authorization: Bearer <your-key>` 中填入。
+## API Key 管理
 
-## 账号路由
+- 点击「生成 Key」自动创建随机 API Key
+- 支持多个 Key 同时生效（每行一个）
+- 客户端请求时需在 `Authorization: Bearer <your-key>` 中填入
 
-- **账号池模式**：所有可用账号参与负载均衡。
-- **分组模式**：按分组过滤可用账号。
-- **指定账号模式**：固定使用某个账号。
+## 账号路由模式
 
-> 封禁、失效、额度用完的账号会自动被排除。
+| 模式 | 说明 |
+|------|------|
+| 账号池 | 从所有可用账号中按策略分配 |
+| 分组 | 只从指定分组的账号中选取 |
+| 指定账号 | 固定使用某一个账号 |
+
+封禁、失效、额度用完的账号会自动排除。
+
+### 负载均衡策略
+
+账号池模式支持多种路由策略：
+- **轮询** — 按顺序依次使用每个账号
+- **最多配额** — 优先使用剩余额度最多的账号
+- **随机** — 随机选择可用账号
+
+### 账号池管理
+
+- 可以手动选择哪些账号加入池中
+- 支持按状态筛选和搜索
+- 实时显示池内每个账号的状态和剩余额度
 
 ## 模型映射
 
-在「模型映射」里可以把客户端请求的模型名映射到 Kiro 实际模型，方便兼容不同客户端默认模型。
+把客户端请求的模型名映射到 Kiro 实际支持的模型：
+- 例如：客户端请求 `gpt-4o` → 网关转发为 `claude-sonnet-4-20250514`
+- 支持添加多条映射规则
+- 未匹配的模型名会原样透传
+
+## Prompt 过滤
+
+对请求中的 prompt 内容进行预处理：
+
+### 内置过滤器
+- **简化 Claude Code 提示** — 精简 Claude Code 客户端发送的冗长系统提示
+- **移除边界标记** — 去除 prompt 中的 boundary marker
+- **移除环境噪声** — 过滤环境信息等无关内容
+
+### 自定义规则
+- 支持正则表达式或关键词匹配
+- 可设置替换内容（留空表示直接删除匹配部分）
+- 每条规则可独立启用/禁用
+
+## 安全与高级
+
+| 选项 | 说明 |
+|------|------|
+| 仅本地访问 | 只允许 127.0.0.1 访问，拒绝外部连接 |
+| 自动启动 | 应用启动时自动开启网关 |
+| 响应缓存 | 缓存相同请求的响应，减少重复调用 |
+
+## 快速配置客户端
+
+网关提供一键配置功能，自动写入客户端配置文件：
+
+### Claude Code
+自动写入 `~/.claude/settings.json`，设置 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_API_KEY`。
+
+### Codex
+自动写入 `~/.codex/config.toml` 和认证文件，设置 `base_url` 和 `OPENAI_API_KEY`。
+
+点击「快速配置」按钮，勾选要配置的客户端，一键完成。
 
 ## 请求日志
 
-网关会记录每次请求的关键信息：账号、模型、Region、状态码、耗时、流式状态。可在页面内查看和搜索。
+实时监控所有经过网关的请求：
+- 显示时间、路径、使用的账号、目标模型、响应码、耗时
+- 显示 Token 用量：输入 tokens、输出 tokens、缓存读取/写入 tokens
+- 支持按状态码、账号、模型筛选
+- 支持调整日志级别（Debug / Info / Warn / Error）
+- 可导出日志文件
+- 可打开本地日志文件夹查看历史日志
+
+## 路由测试
+
+点击「测试路由」按钮可以模拟一次请求分配：
+- 查看当前路由配置（模式、策略、选中的账号/分组）
+- 模拟请求看会被分配到哪个账号
+- 方便排查路由配置是否正确
