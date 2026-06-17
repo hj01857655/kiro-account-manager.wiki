@@ -11,7 +11,7 @@
 - [规则管理](Kiro-Config)
 - [Kiro2API 网关](Kiro2API)
 - [Kiro IDE 设置](Kiro-IDE-Settings)
-- [CLI 会话管理](CLI-Session-Manager)
+- [会话管理](Session-Manager)
 - [常见问题](FAQ)
 
 ## 功能一览
