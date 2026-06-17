@@ -4,14 +4,14 @@
 
 这里是 Kiro Account Manager 的文档中心，帮助你快速上手、排查问题。
 
-## 快速开始
+## 目录
 
 - [下载与安装](Quick-Start)
 - [账号管理](Account-Management)
-- [规则管理](Kiro-Config)
 - [Kiro2API 网关](Kiro2API)
-- [Kiro IDE 设置](Kiro-IDE-Settings)
 - [会话管理](Session-Manager)
+- [规则管理](Kiro-Config)
+- [设置](Kiro-IDE-Settings)
 - [常见问题](FAQ)
 
 ## 功能一览
@@ -26,7 +26,7 @@
 | Kiro IDE 设置 | 直接管理 IDE 的模型选择、Agent 行为、网络代理等设置 |
 | 账号级配置 | 每个账号独立设置代理、机器码、Overage 开关 |
 | 快速客户端配置 | 一键配置 Claude Code、Codex 接入网关 |
-| CLI 会话管理 | 管理 kiro-cli 远程会话绑定 |
+| 会话管理 | 查看和管理 IDE / CLI 对话记录，支持导出 |
 | 隐私模式 | 隐藏界面敏感信息，防止截屏泄露 |
 | 多语言 | 支持简体中文、English、Русский |
 | 跨平台 | Windows / macOS / Linux（x86_64 + ARM64） |
